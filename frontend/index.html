@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TradePilot — Admin Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --bg: #080c14;
+  --surface: #0e1420;
+  --surface2: #141c2e;
+  --surface3: #1a2540;
+  --border: #1e2d4a;
+  --border2: #243556;
+  --accent: #00d4ff;
+  --accent2: #0099cc;
+  --green: #00e676;
+  --red: #ff4b6e;
+  --orange: #ffab40;
+  --yellow: #ffe566;
+  --purple: #9c6fff;
+  --text: #e8edf5;
+  --text2: #8a9ab8;
+  --text3: #4a5a7a;
+  --mono: 'IBM Plex Mono', monospace;
+  --sans: 'Space Grotesk', sans-serif;
+  --radius: 8px;
+  --radius2: 12px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 14px; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  min-height: 100vh;
+  display: flex;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 220px;
+  min-height: 100vh;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  left: 0; top: 0; bottom: 0;
+  z-index: 100;
+}
+
+.sidebar-logo {
+  padding: 24px 20px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-logo .logo-mark {
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: -0.5px;
+}
+
+.sidebar-logo .logo-sub {
+  font-size: 11px;
+  color: var(--text3);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+.sidebar-nav {
+  flex: 1;
+  padding: 16px 0;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  cursor: pointer;
+  color: var(--text2);
+  font-weight: 500;
+  font-size: 13.5px;
+  transition: all 0.15s;
+  border-left: 2px solid transparent;
+  user-select: none;
+}
+
+.nav-item:hover { color: var(--text); background: var(--surface2); }
+
+.nav-item.active {
+  color: var(--accent);
+  background: rgba(0,212,255,0.07);
+  border-left-color: var(--accent);
+}
+
+.nav-item .icon { font-size: 16px; width: 18px; text-align: center; }
+
+.sidebar-footer {
+  padding: 16px 20px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--text3);
+  font-family: var(--mono);
+}
+
+/* Main */
+.main {
+  margin-left: 220px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.topbar {
+  height: 56px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.topbar-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.live-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.topbar-time {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text3);
+}
+
+.content {
+  flex: 1;
+  padding: 28px;
+}
+
+/* Pages */
+.page { display: none; }
+.page.active { display: block; }
+
+/* Upload button trigger */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: var(--radius);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  border: none;
+  text-decoration: none;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #000;
+}
+.btn-primary:hover { background: #00bfe8; }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text2);
+  border: 1px solid var(--border2);
+}
+.btn-ghost:hover { color: var(--text); border-color: var(--text3); }
+
+.btn-sm { padding: 5px 12px; font-size: 12px; }
+
+/* Cards */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius2);
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--accent);
+  opacity: 0.6;
+}
+
+.card.green::before { background: var(--green); }
+.card.red::before { background: var(--red); }
+.card.orange::before { background: var(--orange); }
+.card.yellow::before { background: var(--yellow); }
+.card.purple::before { background: var(--purple); }
+
+.card-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text3);
+  margin-bottom: 10px;
+}
+
+.card-value {
+  font-family: var(--mono);
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1;
+}
+
+.card.green .card-value { color: var(--green); }
+.card.red .card-value { color: var(--red); }
+.card.orange .card-value { color: var(--orange); }
+.card.yellow .card-value { color: var(--yellow); }
+.card.purple .card-value { color: var(--purple); }
+
+/* Section headers */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.section-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* Table */
+.table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius2);
+  overflow: hidden;
+}
+
+.filters-bar {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.filter-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text3);
+}
+
+.filter-input, .filter-select {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 12.5px;
+  padding: 6px 10px;
+  outline: none;
+  transition: border-color 0.15s;
+  min-width: 120px;
+}
+
+.filter-input:focus, .filter-select:focus {
+  border-color: var(--accent);
+}
+
+.filter-select option { background: var(--surface2); }
+
+.search-input {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 13px;
+  padding: 7px 12px;
+  outline: none;
+  width: 220px;
+  transition: border-color 0.15s;
+}
+
+.search-input:focus { border-color: var(--accent); }
+.search-input::placeholder { color: var(--text3); }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+thead {
+  background: var(--surface2);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+th {
+  padding: 10px 14px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text3);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  border-bottom: 1px solid var(--border);
+}
+
+th:hover { color: var(--text2); }
+th.sorted { color: var(--accent); }
+th .sort-arrow { margin-left: 4px; opacity: 0.5; }
+th.sorted .sort-arrow { opacity: 1; }
+
+td {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text2);
+  white-space: nowrap;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+tr:last-child td { border-bottom: none; }
+
+tbody tr:hover td {
+  background: rgba(0,212,255,0.03);
+  color: var(--text);
+}
+
+.mono { font-family: var(--mono); }
+
+/* Status badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: var(--sans);
+  letter-spacing: 0.3px;
+}
+
+.badge-executed { background: rgba(0,230,118,0.12); color: var(--green); }
+.badge-rejected { background: rgba(255,75,110,0.12); color: var(--red); }
+.badge-cancelled { background: rgba(255,171,64,0.12); color: var(--orange); }
+.badge-pending { background: rgba(255,229,102,0.12); color: var(--yellow); }
+.badge-unknown { background: rgba(138,154,184,0.12); color: var(--text2); }
+
+.badge-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+.buy { color: var(--green); font-weight: 600; }
+.sell { color: var(--red); font-weight: 600; }
+
+/* Pagination */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.page-info { color: var(--text3); }
+
+.page-controls {
+  display: flex;
+  gap: 4px;
+}
+
+.page-btn {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text2);
+  padding: 4px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: var(--sans);
+}
+
+.page-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.page-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.page-btn.active { background: var(--accent); color: #000; border-color: var(--accent); }
+
+/* Upload modal */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+}
+
+.modal-overlay.open { display: flex; }
+
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius2);
+  width: 500px;
+  max-width: 95vw;
+  box-shadow: var(--shadow);
+  animation: modal-in 0.2s ease;
+}
+
+@keyframes modal-in {
+  from { transform: scale(0.95); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.modal-header {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-title {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  color: var(--text3);
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: 4px;
+  transition: color 0.15s;
+}
+.modal-close:hover { color: var(--text); }
+
+.modal-body { padding: 24px; }
+
+.form-group {
+  margin-bottom: 18px;
+}
+
+.form-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text3);
+  margin-bottom: 6px;
+}
+
+.form-input {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 13.5px;
+  padding: 9px 12px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.form-input:focus { border-color: var(--accent); }
+.form-input::placeholder { color: var(--text3); }
+
+.file-drop {
+  border: 2px dashed var(--border2);
+  border-radius: var(--radius);
+  padding: 32px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.file-drop:hover, .file-drop.dragover {
+  border-color: var(--accent);
+  background: rgba(0,212,255,0.04);
+}
+
+.file-drop input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+
+.file-drop-icon { font-size: 28px; margin-bottom: 10px; }
+
+.file-drop-text { color: var(--text3); font-size: 13px; }
+.file-drop-text strong { color: var(--accent); }
+
+.file-name {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--green);
+  font-family: var(--mono);
+}
+
+.modal-footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+/* Upload result */
+.upload-result {
+  display: none;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-top: 16px;
+}
+
+.upload-result.show { display: block; }
+
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.result-stat {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+}
+
+.result-stat-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+.result-stat-value { font-family: var(--mono); font-size: 20px; font-weight: 600; }
+
+.result-title { font-weight: 600; font-size: 13px; }
+.result-success { color: var(--green); }
+.result-error { color: var(--red); }
+
+/* Loading spinner */
+.spinner {
+  width: 16px; height: 16px;
+  border: 2px solid rgba(0,212,255,0.3);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: inline-block;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Clients table */
+.client-table td:first-child { font-family: var(--sans); font-weight: 600; color: var(--text); }
+
+/* Empty state */
+.empty-state {
+  padding: 60px 20px;
+  text-align: center;
+  color: var(--text3);
+}
+
+.empty-state .icon { font-size: 36px; margin-bottom: 12px; }
+.empty-state p { font-size: 13px; }
+
+/* Toast */
+.toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toast {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  font-size: 13px;
+  max-width: 320px;
+  box-shadow: var(--shadow);
+  animation: toast-in 0.25s ease;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+@keyframes toast-in {
+  from { transform: translateX(20px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+.toast-success { border-left: 3px solid var(--green); }
+.toast-error { border-left: 3px solid var(--red); }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--surface); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+
+/* Responsive table scroll */
+.table-scroll { overflow-x: auto; }
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">TradePilot</div>
+    <div class="logo-sub">Admin Console</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-item active" data-page="dashboard">
+      <span class="icon">⬛</span> Dashboard
+    </div>
+    <div class="nav-item" data-page="trades">
+      <span class="icon">📋</span> Trades
+    </div>
+    <div class="nav-item" data-page="clients">
+      <span class="icon">👤</span> Clients
+    </div>
+    <div class="nav-item" data-page="upload" id="nav-upload-trigger">
+      <span class="icon">⬆</span> Upload File
+    </div>
+  </nav>
+  <div class="sidebar-footer">v1.0 · MVP</div>
+</aside>
+
+<!-- Main -->
+<main class="main">
+  <header class="topbar">
+    <span class="topbar-title" id="page-title">Dashboard</span>
+    <div class="topbar-right">
+      <div class="live-dot"></div>
+      <span class="topbar-time" id="clock"></span>
+      <button class="btn btn-primary btn-sm" onclick="openUploadModal()">⬆ Upload Excel</button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- DASHBOARD PAGE -->
+    <div class="page active" id="page-dashboard">
+      <div class="cards-grid" id="summary-cards">
+        <div class="card"><div class="card-label">Total Clients</div><div class="card-value" id="c-clients">—</div></div>
+        <div class="card"><div class="card-label">Files Uploaded</div><div class="card-value" id="c-uploads">—</div></div>
+        <div class="card"><div class="card-label">Total Orders</div><div class="card-value" id="c-total">—</div></div>
+        <div class="card green"><div class="card-label">Executed</div><div class="card-value" id="c-executed">—</div></div>
+        <div class="card red"><div class="card-label">Rejected</div><div class="card-value" id="c-rejected">—</div></div>
+        <div class="card orange"><div class="card-label">Cancelled</div><div class="card-value" id="c-cancelled">—</div></div>
+        <div class="card yellow"><div class="card-label">Pending</div><div class="card-value" id="c-pending">—</div></div>
+      </div>
+
+      <div class="section-header">
+        <span class="section-title">Recent Activity</span>
+      </div>
+      <div class="table-wrap">
+        <div class="table-scroll">
+          <table id="recent-table">
+            <thead>
+              <tr>
+                <th>Date/Time</th>
+                <th>Client</th>
+                <th>Contract</th>
+                <th>B/S</th>
+                <th>Qty</th>
+                <th>Price</th>
+                <th>Exec Price</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="recent-tbody">
+              <tr><td colspan="8"><div class="empty-state"><div class="icon">🔄</div><p>Loading…</p></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRADES PAGE -->
+    <div class="page" id="page-trades">
+      <div class="table-wrap">
+        <div class="filters-bar">
+          <div class="filter-group">
+            <span class="filter-label">Search</span>
+            <input class="search-input" id="t-search" placeholder="Contract, scrip, exchange…" />
+          </div>
+          <div class="filter-group">
+            <span class="filter-label">Client</span>
+            <select class="filter-select" id="t-client">
+              <option value="">All Clients</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <span class="filter-label">Status</span>
+            <select class="filter-select" id="t-status">
+              <option value="">All Status</option>
+              <option>Fully Executed</option>
+              <option>Rejected</option>
+              <option>Cancelled</option>
+              <option>Pending</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <span class="filter-label">Buy/Sell</span>
+            <select class="filter-select" id="t-bs">
+              <option value="">All</option>
+              <option value="B">Buy</option>
+              <option value="S">Sell</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <span class="filter-label">Instrument</span>
+            <select class="filter-select" id="t-instr">
+              <option value="">All</option>
+              <option>OS</option>
+              <option>OI</option>
+              <option>FI</option>
+              <option>EQ</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <span class="filter-label">Option Type</span>
+            <select class="filter-select" id="t-opt">
+              <option value="">All</option>
+              <option>CE</option>
+              <option>PE</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <span class="filter-label">Date</span>
+            <input type="date" class="filter-input" id="t-date" />
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="resetTradeFilters()">✕ Clear</button>
+        </div>
+
+        <div class="table-scroll">
+          <table id="trades-table">
+            <thead>
+              <tr>
+                <th data-sort="sk_order_date_time">Date/Time <span class="sort-arrow">↕</span></th>
+                <th>Client</th>
+                <th data-sort="contract">Contract <span class="sort-arrow">↕</span></th>
+                <th data-sort="buy_sell">B/S <span class="sort-arrow">↕</span></th>
+                <th>Instr</th>
+                <th data-sort="order_qty">Qty <span class="sort-arrow">↕</span></th>
+                <th data-sort="order_price">Ord Price <span class="sort-arrow">↕</span></th>
+                <th data-sort="exec_price">Exec Price <span class="sort-arrow">↕</span></th>
+                <th>Exec Qty</th>
+                <th data-sort="order_status">Status <span class="sort-arrow">↕</span></th>
+                <th>Exchange</th>
+                <th>SK Order ID</th>
+              </tr>
+            </thead>
+            <tbody id="trades-tbody">
+              <tr><td colspan="12"><div class="empty-state"><div class="icon">🔄</div><p>Loading…</p></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pagination">
+          <span class="page-info" id="t-page-info">—</span>
+          <div class="page-controls" id="t-pagination"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLIENTS PAGE -->
+    <div class="page" id="page-clients">
+      <div class="table-wrap">
+        <div class="table-scroll">
+          <table class="client-table">
+            <thead>
+              <tr>
+                <th>Client Name</th>
+                <th>Client ID</th>
+                <th>Registered</th>
+                <th>Total Trades</th>
+                <th>Uploads</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="clients-tbody">
+              <tr><td colspan="6"><div class="empty-state"><div class="icon">🔄</div><p>Loading…</p></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- Upload Modal -->
+<div class="modal-overlay" id="upload-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Upload Trade Report</span>
+      <button class="modal-close" onclick="closeUploadModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Client Name *</label>
+        <input class="form-input" id="upload-client" placeholder="e.g. Ruhan Tejwani" autocomplete="off" list="client-datalist" />
+        <datalist id="client-datalist"></datalist>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Excel File (XLS / XLSX) *</label>
+        <div class="file-drop" id="file-drop">
+          <input type="file" id="file-input" accept=".xls,.xlsx" onchange="onFileSelect(this)" />
+          <div class="file-drop-icon">📂</div>
+          <div class="file-drop-text">Drop file here or <strong>click to browse</strong></div>
+          <div class="file-name" id="file-name-display"></div>
+        </div>
+      </div>
+
+      <div class="upload-result" id="upload-result"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeUploadModal()">Cancel</button>
+      <button class="btn btn-primary" id="upload-btn" onclick="submitUpload()">⬆ Upload & Import</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toasts -->
+<div class="toast-container" id="toasts"></div>
+
+<script>
+const API = '/api';
+let tradesState = { page: 1, per_page: 50, sort_by: 'sk_order_date_time', sort_dir: 'desc', total: 0, total_pages: 1 };
+let debounceTimer;
+
+// ─── Clock ───────────────────────────────────────────────────────────────────
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent = now.toLocaleTimeString('en-IN', { hour12: false });
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ─── Navigation ──────────────────────────────────────────────────────────────
+const pageTitles = { dashboard: 'Dashboard', trades: 'Trades', clients: 'Clients' };
+
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => {
+    const page = item.dataset.page;
+    if (page === 'upload') { openUploadModal(); return; }
+    navigate(page);
+  });
+});
+
+function navigate(page) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.page === page));
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === `page-${page}`));
+  document.getElementById('page-title').textContent = pageTitles[page] || page;
+
+  if (page === 'dashboard') loadDashboard();
+  else if (page === 'trades') { loadClientFilter(); loadTrades(); }
+  else if (page === 'clients') loadClients();
+}
+
+// ─── Toast ────────────────────────────────────────────────────────────────────
+function toast(msg, type = 'success') {
+  const t = document.createElement('div');
+  t.className = `toast toast-${type}`;
+  t.innerHTML = `<span>${type === 'success' ? '✓' : '✕'}</span><span>${msg}</span>`;
+  document.getElementById('toasts').appendChild(t);
+  setTimeout(() => t.remove(), 4000);
+}
+
+// ─── Dashboard ────────────────────────────────────────────────────────────────
+async function loadDashboard() {
+  const [dash, tradesResp] = await Promise.all([
+    fetch(`${API}/dashboard`).then(r => r.json()).catch(() => null),
+    fetch(`${API}/trades?per_page=10&sort_by=sk_order_date_time&sort_dir=desc`).then(r => r.json()).catch(() => null),
+  ]);
+
+  if (dash) {
+    document.getElementById('c-clients').textContent = fmt(dash.total_clients);
+    document.getElementById('c-uploads').textContent = fmt(dash.total_uploads);
+    document.getElementById('c-total').textContent = fmt(dash.total_orders);
+    document.getElementById('c-executed').textContent = fmt(dash.executed_orders);
+    document.getElementById('c-rejected').textContent = fmt(dash.rejected_orders);
+    document.getElementById('c-cancelled').textContent = fmt(dash.cancelled_orders);
+    document.getElementById('c-pending').textContent = fmt(dash.pending_orders);
+  }
+
+  const tbody = document.getElementById('recent-tbody');
+  if (tradesResp && tradesResp.trades.length) {
+    tbody.innerHTML = tradesResp.trades.map(t => `
+      <tr>
+        <td>${fmtDate(t.sk_order_date_time)}</td>
+        <td style="font-family:var(--sans);color:var(--text)">${esc(t.client_name)}</td>
+        <td style="color:var(--text)">${esc(t.contract)}</td>
+        <td><span class="${t.buy_sell === 'B' ? 'buy' : 'sell'}">${t.buy_sell === 'B' ? 'BUY' : 'SELL'}</span></td>
+        <td>${fmt(t.order_qty)}</td>
+        <td>${fmtNum(t.order_price)}</td>
+        <td>${fmtNum(t.exec_price)}</td>
+        <td>${statusBadge(t.order_status)}</td>
+      </tr>`).join('');
+  } else {
+    tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><div class="icon">📭</div><p>No trades yet. Upload a file to get started.</p></div></td></tr>`;
+  }
+}
+
+// ─── Trades ───────────────────────────────────────────────────────────────────
+async function loadClientFilter() {
+  const clients = await fetch(`${API}/clients`).then(r => r.json()).catch(() => []);
+  const sel = document.getElementById('t-client');
+  const existing = new Set([...sel.options].map(o => o.value));
+  clients.forEach(c => {
+    if (!existing.has(String(c.id))) {
+      sel.innerHTML += `<option value="${c.id}">${esc(c.client_name)}</option>`;
+    }
+  });
+  // datalist for upload
+  const dl = document.getElementById('client-datalist');
+  dl.innerHTML = clients.map(c => `<option value="${esc(c.client_name)}">`).join('');
+}
+
+function getTradeParams() {
+  return new URLSearchParams({
+    page: tradesState.page,
+    per_page: tradesState.per_page,
+    sort_by: tradesState.sort_by,
+    sort_dir: tradesState.sort_dir,
+    search: document.getElementById('t-search').value.trim(),
+    client_id: document.getElementById('t-client').value,
+    order_status: document.getElementById('t-status').value,
+    buy_sell: document.getElementById('t-bs').value,
+    instrument_type: document.getElementById('t-instr').value,
+    option_type: document.getElementById('t-opt').value,
+    date: document.getElementById('t-date').value,
+  });
+}
+
+async function loadTrades() {
+  document.getElementById('trades-tbody').innerHTML =
+    `<tr><td colspan="12"><div class="empty-state"><div class="icon"><span class="spinner"></span></div><p>Loading…</p></div></td></tr>`;
+
+  const resp = await fetch(`${API}/trades?${getTradeParams()}`).then(r => r.json()).catch(() => null);
+  if (!resp) { toast('Failed to load trades', 'error'); return; }
+
+  tradesState.total = resp.total;
+  tradesState.total_pages = resp.total_pages;
+
+  const tbody = document.getElementById('trades-tbody');
+  if (resp.trades.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="12"><div class="empty-state"><div class="icon">📭</div><p>No trades match filters.</p></div></td></tr>`;
+  } else {
+    tbody.innerHTML = resp.trades.map(t => `
+      <tr>
+        <td>${fmtDate(t.sk_order_date_time)}</td>
+        <td style="font-family:var(--sans);color:var(--text);font-weight:500">${esc(t.client_name)}</td>
+        <td style="color:var(--text);max-width:180px;overflow:hidden;text-overflow:ellipsis" title="${esc(t.contract)}">${esc(t.contract)}</td>
+        <td><span class="${t.buy_sell === 'B' ? 'buy' : 'sell'}">${t.buy_sell === 'B' ? 'BUY' : 'SELL'}</span></td>
+        <td style="color:var(--text2)">${esc(t.instrument_type)} ${t.option_type ? `<span style="color:var(--purple)">${t.option_type}</span>` : ''}</td>
+        <td>${fmt(t.order_qty)}</td>
+        <td>${fmtNum(t.order_price)}</td>
+        <td>${fmtNum(t.exec_price)}</td>
+        <td>${fmt(t.executed_qty)}</td>
+        <td>${statusBadge(t.order_status)}</td>
+        <td style="color:var(--text3)">${esc(t.exchange)}</td>
+        <td style="color:var(--text3)">${t.sk_order_id || '—'}</td>
+      </tr>`).join('');
+  }
+
+  const start = (tradesState.page - 1) * tradesState.per_page + 1;
+  const end = Math.min(tradesState.page * tradesState.per_page, resp.total);
+  document.getElementById('t-page-info').textContent =
+    resp.total ? `Showing ${start}–${end} of ${fmt(resp.total)} orders` : 'No orders found';
+
+  renderPagination();
+}
+
+function renderPagination() {
+  const c = document.getElementById('t-pagination');
+  const { page, total_pages } = tradesState;
+  let html = '';
+  html += `<button class="page-btn" onclick="goPage(${page-1})" ${page<=1?'disabled':''}>‹</button>`;
+  const pages = getPageRange(page, total_pages);
+  pages.forEach(p => {
+    if (p === '…') html += `<span class="page-btn" style="cursor:default">…</span>`;
+    else html += `<button class="page-btn ${p===page?'active':''}" onclick="goPage(${p})">${p}</button>`;
+  });
+  html += `<button class="page-btn" onclick="goPage(${page+1})" ${page>=total_pages?'disabled':''}>›</button>`;
+  c.innerHTML = html;
+}
+
+function getPageRange(cur, total) {
+  if (total <= 7) return Array.from({length: total}, (_, i) => i+1);
+  if (cur <= 4) return [1,2,3,4,5,'…',total];
+  if (cur >= total-3) return [1,'…',total-4,total-3,total-2,total-1,total];
+  return [1,'…',cur-1,cur,cur+1,'…',total];
+}
+
+function goPage(p) {
+  if (p < 1 || p > tradesState.total_pages) return;
+  tradesState.page = p;
+  loadTrades();
+}
+
+// Sorting
+document.querySelectorAll('#trades-table th[data-sort]').forEach(th => {
+  th.addEventListener('click', () => {
+    const col = th.dataset.sort;
+    if (tradesState.sort_by === col) {
+      tradesState.sort_dir = tradesState.sort_dir === 'asc' ? 'desc' : 'asc';
+    } else {
+      tradesState.sort_by = col;
+      tradesState.sort_dir = 'desc';
+    }
+    tradesState.page = 1;
+    document.querySelectorAll('#trades-table th').forEach(h => h.classList.remove('sorted'));
+    th.classList.add('sorted');
+    th.querySelector('.sort-arrow').textContent = tradesState.sort_dir === 'asc' ? '↑' : '↓';
+    loadTrades();
+  });
+});
+
+// Filters
+['t-search', 't-client', 't-status', 't-bs', 't-instr', 't-opt', 't-date'].forEach(id => {
+  const el = document.getElementById(id);
+  const event = el.tagName === 'SELECT' || el.type === 'date' ? 'change' : 'input';
+  el.addEventListener(event, () => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => { tradesState.page = 1; loadTrades(); }, 300);
+  });
+});
+
+function resetTradeFilters() {
+  ['t-search', 't-date'].forEach(id => document.getElementById(id).value = '');
+  ['t-client', 't-status', 't-bs', 't-instr', 't-opt'].forEach(id => document.getElementById(id).value = '');
+  tradesState.page = 1;
+  loadTrades();
+}
+
+// ─── Clients ──────────────────────────────────────────────────────────────────
+async function loadClients() {
+  const tbody = document.getElementById('clients-tbody');
+  tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="icon"><span class="spinner"></span></div><p>Loading clients…</p></div></td></tr>`;
+
+  let clients;
+  try {
+    const resp = await fetch(`${API}/clients`);
+    if (!resp.ok) throw new Error(`Server error: ${resp.status}`);
+    clients = await resp.json();
+    if (clients.error) throw new Error(clients.error);
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="icon">⚠️</div><p>Failed to load clients: ${esc(err.message)}</p></div></td></tr>`;
+    toast('Could not load clients — ' + err.message, 'error');
+    return;
+  }
+
+  if (!clients.length) {
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="icon">👤</div><p>No clients yet. Upload a file to register the first client.</p></div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = clients.map(c => `
+    <tr>
+      <td style="font-family:var(--sans);color:var(--text);font-weight:600">${esc(c.client_name)}</td>
+      <td style="color:var(--text3)">#${c.id}</td>
+      <td>${fmtDate(c.created_at)}</td>
+      <td>${fmt(c.trade_count)}</td>
+      <td>${fmt(c.upload_count)}</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="viewClientTrades(${c.id}, '${esc(c.client_name)}')">View Trades →</button></td>
+    </tr>`).join('');
+}
+
+function viewClientTrades(clientId, clientName) {
+  navigate('trades');
+  setTimeout(() => {
+    document.getElementById('t-client').value = clientId;
+    loadTrades();
+  }, 100);
+}
+
+// ─── Upload ───────────────────────────────────────────────────────────────────
+function openUploadModal() {
+  document.getElementById('upload-modal').classList.add('open');
+  document.getElementById('upload-result').classList.remove('show');
+  document.getElementById('upload-result').innerHTML = '';
+}
+
+function closeUploadModal() {
+  document.getElementById('upload-modal').classList.remove('open');
+  document.getElementById('upload-client').value = '';
+  document.getElementById('file-input').value = '';
+  document.getElementById('file-name-display').textContent = '';
+}
+
+function onFileSelect(input) {
+  const file = input.files[0];
+  document.getElementById('file-name-display').textContent = file ? `✓ ${file.name}` : '';
+}
+
+// Drag and drop
+const dropZone = document.getElementById('file-drop');
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file) {
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    document.getElementById('file-input').files = dt.files;
+    document.getElementById('file-name-display').textContent = `✓ ${file.name}`;
+  }
+});
+
+async function submitUpload() {
+  const clientName = document.getElementById('upload-client').value.trim();
+  const fileInput = document.getElementById('file-input');
+  const resultEl = document.getElementById('upload-result');
+  const btn = document.getElementById('upload-btn');
+
+  if (!clientName) { toast('Please enter a client name', 'error'); return; }
+  if (!fileInput.files[0]) { toast('Please select a file', 'error'); return; }
+
+  const fd = new FormData();
+  fd.append('client_name', clientName);
+  fd.append('file', fileInput.files[0]);
+
+  btn.innerHTML = '<span class="spinner"></span> Uploading…';
+  btn.disabled = true;
+  resultEl.classList.remove('show');
+
+  const resp = await fetch(`${API}/upload`, { method: 'POST', body: fd }).catch(() => null);
+  btn.innerHTML = '⬆ Upload & Import';
+  btn.disabled = false;
+
+  if (!resp) { toast('Network error', 'error'); return; }
+  const data = await resp.json();
+
+  if (data.error) {
+    resultEl.className = 'upload-result show';
+    resultEl.innerHTML = `<div class="result-title result-error">✕ ${esc(data.error)}</div>`;
+    toast('Upload failed', 'error');
+    return;
+  }
+
+  resultEl.className = 'upload-result show';
+  resultEl.innerHTML = `
+    <div class="result-title result-success">✓ Upload complete — ${esc(data.client)}</div>
+    <div class="result-grid">
+      <div class="result-stat"><div class="result-stat-label">Total Rows</div><div class="result-stat-value">${fmt(data.total_rows)}</div></div>
+      <div class="result-stat"><div class="result-stat-label">Inserted</div><div class="result-stat-value" style="color:var(--green)">${fmt(data.inserted_rows)}</div></div>
+      <div class="result-stat"><div class="result-stat-label">Duplicates</div><div class="result-stat-value" style="color:var(--orange)">${fmt(data.duplicate_rows)}</div></div>
+      <div class="result-stat"><div class="result-stat-label">Failed</div><div class="result-stat-value" style="color:var(--red)">${fmt(data.failed_rows)}</div></div>
+    </div>`;
+
+  toast(`Imported ${data.inserted_rows} orders for ${data.client}`, 'success');
+  loadDashboard();
+}
+
+// Close modal on overlay click
+document.getElementById('upload-modal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeUploadModal();
+});
+
+// ─── Helpers ─────────────────────────────────────────────────────────────────
+function esc(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function fmt(n) {
+  if (n == null || n === '') return '—';
+  return Number(n).toLocaleString('en-IN');
+}
+
+function fmtNum(n) {
+  if (n == null || n === '' || n === 0) return '—';
+  return Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function fmtDate(s) {
+  if (!s) return '—';
+  const d = new Date(s);
+  if (isNaN(d)) return s;
+  return d.toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short', hour12: false });
+}
+
+function statusBadge(status) {
+  if (!status) return `<span class="badge badge-unknown">—</span>`;
+  const map = {
+    'Fully Executed': 'badge-executed',
+    'Rejected': 'badge-rejected',
+    'Cancelled': 'badge-cancelled',
+    'Pending': 'badge-pending',
+  };
+  const cls = map[status] || 'badge-unknown';
+  return `<span class="badge ${cls}"><span class="badge-dot"></span>${esc(status)}</span>`;
+}
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+loadDashboard();
+loadClientFilter();
+</script>
+</body>
+</html>
