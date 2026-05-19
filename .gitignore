@@ -2,3 +2,4 @@ trading.db
 __pycache__/
 *.pyc
 uploads/
+myenv/
