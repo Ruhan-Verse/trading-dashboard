@@ -2,12 +2,26 @@
 
 ## Quick Start
 
-### 1. Install Dependencies
+### 1. Setup Virtual Env
+```bash
+python -m venv myenv
+```
+Activate it:
+Windows
+```bash
+myenv\Scripts\activate
+```
+Linux
+```bash
+source myenv/bin/activate
+```
+
+### 2. Install Dependencies
 ```bash
 pip install -r requirements.txt
 ```
 
-### 2. Run the Server
+### 3. Run the Server
 ```bash
 cd backend
 python app.py
