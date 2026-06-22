@@ -678,9 +678,111 @@ tbody tr:hover td {
 
 /* Responsive table scroll */
 .table-scroll { overflow-x: auto; }
+
+/* ─── Login Screen ───────────────────────────────────────────────────────────── */
+#login-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.login-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius2);
+  padding: 44px 40px;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+  animation: modal-in 0.25s ease;
+}
+
+.login-brand {
+  text-align: center;
+  margin-bottom: 36px;
+}
+
+.login-brand .logo-mark {
+  font-family: var(--mono);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: -0.5px;
+}
+
+.login-brand .logo-sub {
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+.login-heading {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.login-subheading {
+  font-size: 13px;
+  color: var(--text2);
+  margin-bottom: 28px;
+}
+
+.login-error {
+  background: rgba(255,75,110,0.08);
+  border: 1px solid rgba(255,75,110,0.25);
+  color: var(--red);
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  margin-bottom: 18px;
+  display: none;
+}
+
+.login-error.show { display: block; }
+
+.login-btn {
+  width: 100%;
+  padding: 11px;
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  justify-content: center;
+}
 </style>
 </head>
 <body>
+
+<!-- Login Screen -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="logo-mark">TradePilot</div>
+      <div class="logo-sub">Admin Console</div>
+    </div>
+    <div class="login-heading">Sign in</div>
+    <div class="login-subheading">Enter your credentials to access the dashboard</div>
+    <div class="login-error" id="login-error"></div>
+    <form id="login-form" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label class="form-label" for="login-username">Username</label>
+        <input class="form-input" id="login-username" type="text" placeholder="admin" autocomplete="username" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="login-password">Password</label>
+        <input class="form-input" id="login-password" type="password" placeholder="••••••••" autocomplete="current-password" />
+      </div>
+      <button type="submit" class="btn btn-primary login-btn" id="login-btn">Sign In</button>
+    </form>
+  </div>
+</div>
 
 <!-- Sidebar -->
 <aside class="sidebar">
@@ -713,6 +815,7 @@ tbody tr:hover td {
       <div class="live-dot"></div>
       <span class="topbar-time" id="clock"></span>
       <button class="btn btn-primary btn-sm" onclick="openUploadModal()">⬆ Upload Excel</button>
+      <button class="btn btn-ghost btn-sm" onclick="handleLogout()">Sign Out</button>
     </div>
   </header>
 
@@ -1276,9 +1379,82 @@ function statusBadge(status) {
   return `<span class="badge ${cls}"><span class="badge-dot"></span>${esc(status)}</span>`;
 }
 
+// ─── Auth ─────────────────────────────────────────────────────────────────────
+async function checkAuth() {
+  const resp = await fetch(`${API}/auth/check`).catch(() => null);
+  if (resp && resp.ok) {
+    showApp();
+  } else {
+    showLogin();
+  }
+}
+
+function showLogin() {
+  document.getElementById('login-screen').style.display = 'flex';
+}
+
+function showApp() {
+  document.getElementById('login-screen').style.display = 'none';
+  loadDashboard();
+  loadClientFilter();
+}
+
+async function handleLogin(event) {
+  event.preventDefault();
+  const username = document.getElementById('login-username').value.trim();
+  const password = document.getElementById('login-password').value;
+  const errorEl = document.getElementById('login-error');
+  const btn = document.getElementById('login-btn');
+
+  if (!username || !password) {
+    showLoginError('Please enter your username and password');
+    return;
+  }
+
+  btn.innerHTML = '<span class="spinner"></span> Signing in…';
+  btn.disabled = true;
+  errorEl.classList.remove('show');
+
+  const resp = await fetch(`${API}/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password }),
+  }).catch(() => null);
+
+  btn.innerHTML = 'Sign In';
+  btn.disabled = false;
+
+  if (!resp) {
+    showLoginError('Network error. Please try again.');
+    return;
+  }
+
+  if (resp.ok) {
+    showApp();
+  } else {
+    const data = await resp.json().catch(() => ({}));
+    showLoginError(data.error || 'Invalid credentials');
+    document.getElementById('login-password').value = '';
+    document.getElementById('login-password').focus();
+  }
+}
+
+function showLoginError(msg) {
+  const el = document.getElementById('login-error');
+  el.textContent = esc(msg);
+  el.classList.add('show');
+}
+
+async function handleLogout() {
+  await fetch(`${API}/auth/logout`, { method: 'POST' }).catch(() => null);
+  document.getElementById('login-username').value = '';
+  document.getElementById('login-password').value = '';
+  document.getElementById('login-error').classList.remove('show');
+  showLogin();
+}
+
 // ─── Init ─────────────────────────────────────────────────────────────────────
-loadDashboard();
-loadClientFilter();
+checkAuth();
 </script>
 </body>
 </html>
