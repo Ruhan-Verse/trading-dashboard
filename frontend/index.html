@@ -679,6 +679,100 @@ tbody tr:hover td {
 /* Responsive table scroll */
 .table-scroll { overflow-x: auto; }
 
+/* ─── Mobile ─────────────────────────────────────────────────────────────────
+   Sidebar collapses to a fixed bottom navigation bar.
+   Main content spans full width with padding-bottom to clear the bar.
+──────────────────────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  /* Sidebar → bottom nav bar */
+  .sidebar {
+    width: 100%;
+    min-height: unset;
+    height: 56px;
+    top: auto;
+    bottom: 0;
+    flex-direction: row;
+    border-right: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .sidebar-logo,
+  .sidebar-footer { display: none; }
+
+  .sidebar-nav {
+    flex: 1;
+    padding: 0;
+    display: flex;
+    flex-direction: row;
+    overflow: hidden;
+  }
+
+  .nav-item {
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 4px;
+    border-left: none;
+    border-top: 2px solid transparent;
+    font-size: 10px;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .nav-item.active {
+    border-left-color: transparent;
+    border-top-color: var(--accent);
+  }
+
+  .nav-item .icon { font-size: 18px; width: auto; }
+
+  /* Main: full width + padding-bottom so content clears the bottom nav */
+  .main {
+    margin-left: 0;
+    padding-bottom: 56px;
+  }
+
+  /* Topbar: tighter, hide clock to save space */
+  .topbar { padding: 0 14px; }
+  .topbar-time, .live-dot { display: none; }
+
+  /* Content padding */
+  .content { padding: 14px; }
+
+  /* Cards: 2-column grid */
+  .cards-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .card { padding: 14px; }
+  .card-value { font-size: 22px; }
+
+  /* Filters: compact */
+  .filters-bar { padding: 12px 14px; gap: 8px; }
+  .filter-input, .filter-select { min-width: 100px; font-size: 12px; }
+
+  /* Search: full width */
+  .search-input { width: 100%; }
+
+  /* Pagination: stack so info and buttons don't collide */
+  .pagination { flex-direction: column; gap: 10px; align-items: flex-start; padding: 12px 14px; }
+
+  /* Login card: reduce horizontal padding */
+  .login-card { padding: 28px 20px; }
+
+  /* Toast: stretch to avoid overflow */
+  .toast-container { left: 10px; right: 10px; }
+  .toast { max-width: 100%; }
+}
+
+/* Extra-small phones: hide the duplicate Upload button in the topbar
+   (it is still reachable via the bottom nav bar) */
+@media (max-width: 420px) {
+  .topbar { padding: 0 12px; }
+  .topbar-right .btn-primary { display: none; }
+}
+
 /* ─── Login Screen ───────────────────────────────────────────────────────────── */
 #login-screen {
   position: fixed;
