@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: trading-dashboard
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --chdir backend "app:create_app()"
+    envVars:
+      - key: DATABASE_URL
+        sync: false          # Set this manually in Render dashboard from Supabase
+      - key: SECRET_KEY
+        generateValue: true  # Render auto-generates a secure random value
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: FLASK_ENV
+        value: production
